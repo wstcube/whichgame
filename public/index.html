@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <title>Dzīves svarīgākie jautājumi</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <h1><i>Dzīves svarīgākie jautājumi</i></h1>
+    <p id="jautajums">Kas ir labāka spēle?</p>
+    <div class="divins">
+            <div class="iediv" id="left">
+                <img src="/gta6.png">
+                <p>GTA VI</p>
+                <button id="pogaleft">Balsot</button>
+                <hr>
+                <span class="counter">0</span>
+                <br>
+                <span class="percentage">50%</span>
+            </div>
+            <div class="iediv"id="right">
+                <img src="/deadlock.jpg">
+                <p>Deadlock</p>
+                <button id="pogaright">Balsot</button>
+                <hr>
+                <span class="counter">0</span>
+                <br>
+                <span class="percentage">50%</span>
+            </div>
+    </div>
+    <script>
+        function fetchJSONData() {
+            fetch('/counter.json', { cache: 'no-store' })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const leftVotes = Number(data.left[0].amount);
+                    const rightVotes = Number(data.right[0].amount);
+                    const total = leftVotes + rightVotes;
+                    const leftPct = total === 0 ? 50 : Math.round(leftVotes / total * 100);
+
+                    document.querySelector("#left .counter").textContent = leftVotes;
+                    document.querySelector("#right .counter").textContent = rightVotes;
+                    document.querySelector("#left .percentage").textContent = leftPct + "%";
+                    document.querySelector("#right .percentage").textContent = (100 - leftPct) + "%";
+                })
+                .catch(error => console.error('Failed to fetch data:', error));
+        }
+        fetchJSONData();
+        
+        const pleft = document.getElementById("pogaleft");
+        const pright = document.getElementById("pogaright");
+        function changeCounter(btndir) {
+            fetch('/' + btndir, { method: 'POST' })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    fetchJSONData();
+                })
+                .catch(error => console.error('Failed to vote:', error));
+        }
+        pleft.addEventListener("click", () => changeCounter("left"));
+        pright.addEventListener("click", () => changeCounter("right"));
+    </script>
+</body>
+</html>
