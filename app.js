@@ -39,3 +39,4 @@ app.post('/left', (req, res) => {
 app.listen(8080, () => {
     console.log("Serveris darbojas uz http://localhost:8080");
 });
+//test thing
